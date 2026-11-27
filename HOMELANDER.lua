@@ -33184,6 +33184,7 @@ end
 
 make_P0_20 = function(upvalues)
     upvalues = upvalues or {}
+    local oldConnection = upvalues[1] and upvalues[1].value
     local runService = upvalues[2] and upvalues[2].value
     return function(...)
         local arguments = table.pack(...)
@@ -33235,8 +33236,8 @@ make_P0_20 = function(upvalues)
         local pc = 0
         while true do
         if pc == 0 then
-            -- 0000  R0 = forced.R0 (captured RunService)
-            setreg(0, runService)
+            -- 0000  R0 = forced.R0 (captured connection)
+            setreg(0, oldConnection)
             pc = 1
         elseif pc == 1 then
             -- 0001  BRANCH_TRUTH R0
@@ -33249,18 +33250,24 @@ make_P0_20 = function(upvalues)
                 pc = 2
             end
         elseif pc == 2 then
-            -- 0002  R0 = forced.R0 (captured RunService)
-            setreg(0, runService)
+            -- 0002  R0 = forced.R0 (captured connection)
+            setreg(0, oldConnection)
             pc = 3
         elseif pc == 3 then
             -- 0003  NOP
             pc = 4
         elseif pc == 4 then
-            -- 0004  R0 = R0:Disconnect
+            -- 0004  R0 = R0:Disconnect, guarded
             local receiver_4 = reg(0)
-            setreg(0, receiver_4["Disconnect"])
-            setreg(1, receiver_4)
-            pc = 6
+            if type(receiver_4) ~= "table" and type(receiver_4) ~= "userdata" then
+                pc = 7
+            elseif type(receiver_4["Disconnect"]) ~= "function" then
+                pc = 7
+            else
+                setreg(0, receiver_4["Disconnect"])
+                setreg(1, receiver_4)
+                pc = 6
+            end
         elseif pc == 6 then
             -- 0006  CALL R0, args=2, results=1
             local callArguments_6 = {}
