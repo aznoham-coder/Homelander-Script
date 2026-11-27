@@ -36410,8 +36410,8 @@ make_P0_2_0 = function(upvalues)
                 pc = 20
             end
         elseif pc == 20 then
-            -- 0020  R1 = forced.U1
-            setreg(1, upvalues[2].value)
+            -- 0020  R1 = callback
+            setreg(1, upvalues[3].value)
             pc = 21
         elseif pc == 21 then
             -- 0021  BRANCH_TRUTH R1
