@@ -36098,9 +36098,8 @@ make_P0_2_0_1 = function(upvalues)
             close_from(1)
             pc = 15
         elseif pc == 15 then
-            -- 0015  R0 = forced.U2
-            setreg(0, upvalues[3].value)
-            pc = 16
+            -- 0015  callback dispatched directly by make_P0_2
+            pc = 36
         elseif pc == 16 then
             -- 0016  NOP
             pc = 17
@@ -36284,9 +36283,8 @@ make_P0_2_0_0 = function(upvalues)
             top = -1
             pc = 15
         elseif pc == 15 then
-            -- 0015  R0 = forced.U2
-            setreg(0, upvalues[3].value)
-            pc = 16
+            -- 0015  callback dispatched directly by make_P0_2
+            pc = 36
         elseif pc == 16 then
             -- 0016  BRANCH_TRUTH R0
             local branchValue_16 = reg(0)
@@ -36688,7 +36686,22 @@ make_P0_2 = function(upvalues)
             top = 6
             pc = 19
         elseif pc == 19 then
-            -- 0019  NOP
+            -- 0019  direct button click fallback
+            local directButton = reg(0)
+            local directCallback = reg(1)
+            if typeof(directButton) == "Instance" and type(directCallback) == "function" then
+                local function fireCallback()
+                    local ok, err = pcall(directCallback)
+                    if not ok then warn("HOMELANDER button callback error: " .. tostring(err)) end
+                end
+                local clickSignal = directButton["MouseButton1Click"]
+                if typeof(clickSignal) ~= "RBXScriptSignal" then
+                    clickSignal = directButton["InputBegan"]
+                end
+                if typeof(clickSignal) == "RBXScriptSignal" then clickSignal:Connect(fireCallback) end
+                local tapSignal = directButton["TouchTap"]
+                if typeof(tapSignal) == "RBXScriptSignal" then tapSignal:Connect(fireCallback) end
+            end
             pc = 20
         elseif pc == 20 then
             -- 0020  R7 = R0['InputChanged']
