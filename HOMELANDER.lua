@@ -33184,6 +33184,7 @@ end
 
 make_P0_20 = function(upvalues)
     upvalues = upvalues or {}
+    local runService = upvalues[2] and upvalues[2].value
     return function(...)
         local arguments = table.pack(...)
         local registers = {}
@@ -33234,8 +33235,8 @@ make_P0_20 = function(upvalues)
         local pc = 0
         while true do
         if pc == 0 then
-            -- 0000  R0 = forced.R0
-            setreg(0, reg(0))
+            -- 0000  R0 = forced.R0 (captured RunService)
+            setreg(0, runService)
             pc = 1
         elseif pc == 1 then
             -- 0001  BRANCH_TRUTH R0
@@ -33248,8 +33249,8 @@ make_P0_20 = function(upvalues)
                 pc = 2
             end
         elseif pc == 2 then
-            -- 0002  R0 = forced.R0
-            setreg(0, reg(0))
+            -- 0002  R0 = forced.R0 (captured RunService)
+            setreg(0, runService)
             pc = 3
         elseif pc == 3 then
             -- 0003  NOP
@@ -33269,8 +33270,8 @@ make_P0_20 = function(upvalues)
             top = -1
             pc = 7
         elseif pc == 7 then
-            -- 0007  R1 = forced.R0
-            setreg(1, reg(0))
+            -- 0007  R1 = forced.R0 (captured RunService)
+            setreg(1, runService)
             pc = 8
         elseif pc == 8 then
             -- 0008  NOP
@@ -35732,9 +35733,14 @@ make_P0_2_2 = function(upvalues)
             setreg(3, upvalues[3].value)
             pc = 9
         elseif pc == 9 then
-            -- 0009  R1 = (forced.R2-forced.R3)
-            setreg(1, (reg(2)-reg(3)))
-            pc = 10
+            -- 0009  R1 = (forced.R2-forced.R3), guarded
+            local okSub, subResult = pcall(function() return reg(2) - reg(3) end)
+            if not okSub then
+                pc = 55
+            else
+                setreg(1, subResult)
+                pc = 10
+            end
         elseif pc == 10 then
             -- 0010  R2 = forced.R1
             setreg(2, reg(1))
