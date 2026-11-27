@@ -31058,7 +31058,7 @@ make_P0_25 = function(upvalues)
         while true do
         if pc == 0 then
             -- 0000  R1 = forced.R0
-            setreg(1, reg(0))
+            setreg(1, upvalues[1].value)
             pc = 1
         elseif pc == 1 then
             -- 0001  NOP
@@ -32686,7 +32686,7 @@ make_P0_22 = function(upvalues)
             pc = 8
         elseif pc == 8 then
             -- 0008  R3 = forced.R0
-            setreg(3, reg(0))
+            setreg(3, upvalues[1].value)
             pc = 9
         elseif pc == 9 then
             -- 0009  R5 = closure child 0
@@ -32896,7 +32896,7 @@ make_P0_20_0_0 = function(upvalues)
         while true do
         if pc == 0 then
             -- 0000  R1 = forced.R0
-            setreg(1, reg(0))
+            setreg(1, upvalues[1].value)
             pc = 1
         elseif pc == 1 then
             -- 0001  NOP
@@ -32907,7 +32907,7 @@ make_P0_20_0_0 = function(upvalues)
             pc = 4
         elseif pc == 4 then
             -- 0004  R1 = forced.R0
-            setreg(1, reg(0))
+            setreg(1, upvalues[1].value)
             pc = 5
         elseif pc == 5 then
             -- 0005  NOP_AUX
@@ -32946,7 +32946,7 @@ make_P0_20_0_0 = function(upvalues)
             pc = 16
         elseif pc == 16 then
             -- 0016  R2 = forced.R0
-            setreg(2, reg(0))
+            setreg(2, upvalues[2].value)
             pc = 17
         elseif pc == 17 then
             -- 0017  NOP
@@ -32974,7 +32974,7 @@ make_P0_20_0_0 = function(upvalues)
             pc = 24
         elseif pc == 24 then
             -- 0024  R1 = forced.R0
-            setreg(1, reg(0))
+            setreg(1, upvalues[1].value)
             pc = 25
         elseif pc == 25 then
             -- 0025  BRANCH_TRUTH R1
@@ -32988,7 +32988,7 @@ make_P0_20_0_0 = function(upvalues)
             end
         elseif pc == 26 then
             -- 0026  R1 = forced.R0
-            setreg(1, reg(0))
+            setreg(1, upvalues[1].value)
             pc = 27
         elseif pc == 27 then
             -- 0027  NOP
@@ -33063,7 +33063,7 @@ make_P0_20_0 = function(upvalues)
         while true do
         if pc == 0 then
             -- 0000  R0 = forced.R0
-            setreg(0, reg(0))
+            setreg(0, upvalues[2].value)
             pc = 1
         elseif pc == 1 then
             -- 0001  BRANCH_TRUTH R0
@@ -33083,7 +33083,7 @@ make_P0_20_0 = function(upvalues)
             return table.unpack(returnValues_2, 1, returnCount_2)
         elseif pc == 3 then
             -- 0003  R1 = forced.R0
-            setreg(1, reg(0))
+            setreg(1, upvalues[2].value)
             pc = 4
         elseif pc == 4 then
             -- 0004  NOP
@@ -33387,7 +33387,7 @@ make_P0_19 = function(upvalues)
             pc = 1
         elseif pc == 1 then
             -- 0001  R3 = forced.R0
-            setreg(3, reg(0))
+            setreg(3, upvalues[1].value)
             pc = 2
         elseif pc == 2 then
             -- 0002  NOP
@@ -33408,7 +33408,7 @@ make_P0_19 = function(upvalues)
             pc = (reg(2) == reg(3)) and 11 or 36
         elseif pc == 11 then
             -- 0011  R2 = forced.R0
-            setreg(2, reg(0))
+            setreg(2, upvalues[1].value)
             pc = 12
         elseif pc == 12 then
             -- 0012  NOP
@@ -33447,7 +33447,7 @@ make_P0_19 = function(upvalues)
             end
         elseif pc == 19 then
             -- 0019  R3 = forced.R0
-            setreg(3, reg(0))
+            setreg(3, upvalues[1].value)
             pc = 20
         elseif pc == 20 then
             -- 0020  NOP
@@ -33528,7 +33528,7 @@ make_P0_19 = function(upvalues)
             end
         elseif pc == 37 then
             -- 0037  R2 = forced.R0
-            setreg(2, reg(0))
+            setreg(2, upvalues[2].value)
             pc = 38
         elseif pc == 38 then
             -- 0038  NOP
@@ -33701,7 +33701,7 @@ make_P0_19 = function(upvalues)
             end
         elseif pc == 76 then
             -- 0076  R3 = forced.R1
-            setreg(3, reg(1))
+            setreg(3, upvalues[4].value)
             pc = 77
         elseif pc == 77 then
             -- 0077  R7 = forced.U2
@@ -33815,11 +33815,11 @@ make_P0_18 = function(upvalues)
         while true do
         if pc == 0 then
             -- 0000  R0 = forced.R0
-            setreg(0, reg(0))
+            setreg(0, upvalues[1].value)
             pc = 1
         elseif pc == 1 then
             -- 0001  R3 = forced.R0
-            setreg(3, reg(0))
+            setreg(3, upvalues[1].value)
             pc = 2
         elseif pc == 2 then
             -- 0002  NOP
@@ -33905,7 +33905,7 @@ make_P0_17 = function(upvalues)
         while true do
         if pc == 0 then
             -- 0000  R1 = forced.R0
-            setreg(1, reg(0))
+            setreg(1, upvalues[1].value)
             pc = 1
         elseif pc == 1 then
             -- 0001  R0 = not R1
@@ -33917,11 +33917,11 @@ make_P0_17 = function(upvalues)
             pc = 3
         elseif pc == 3 then
             -- 0003  R0 = forced.R0
-            setreg(0, reg(0))
+            setreg(0, upvalues[1].value)
             pc = 4
         elseif pc == 4 then
             -- 0004  R2 = forced.R0
-            setreg(2, reg(0))
+            setreg(2, upvalues[1].value)
             pc = 5
         elseif pc == 5 then
             -- 0005  BRANCH_TRUTH R2
@@ -34023,7 +34023,7 @@ make_P0_16 = function(upvalues)
         while true do
         if pc == 0 then
             -- 0000  R1 = forced.R0
-            setreg(1, reg(0))
+            setreg(1, upvalues[1].value)
             pc = 1
         elseif pc == 1 then
             -- 0001  R0 = not R1
@@ -34035,11 +34035,11 @@ make_P0_16 = function(upvalues)
             pc = 3
         elseif pc == 3 then
             -- 0003  R0 = forced.R0
-            setreg(0, reg(0))
+            setreg(0, upvalues[1].value)
             pc = 4
         elseif pc == 4 then
             -- 0004  R2 = forced.R0
-            setreg(2, reg(0))
+            setreg(2, upvalues[1].value)
             pc = 5
         elseif pc == 5 then
             -- 0005  BRANCH_TRUTH R2
@@ -34141,7 +34141,7 @@ make_P0_15 = function(upvalues)
         while true do
         if pc == 0 then
             -- 0000  R0 = forced.R0
-            setreg(0, reg(0))
+            setreg(0, upvalues[1].value)
             pc = 1
         elseif pc == 1 then
             -- 0001  R1 = 5
@@ -34225,7 +34225,7 @@ make_P0_14 = function(upvalues)
         while true do
         if pc == 0 then
             -- 0000  R0 = forced.R0
-            setreg(0, reg(0))
+            setreg(0, upvalues[1].value)
             pc = 1
         elseif pc == 1 then
             -- 0001  R1 = -5
@@ -34309,7 +34309,7 @@ make_P0_13 = function(upvalues)
         while true do
         if pc == 0 then
             -- 0000  R0 = forced.R0
-            setreg(0, reg(0))
+            setreg(0, upvalues[1].value)
             pc = 1
         elseif pc == 1 then
             -- 0001  R1 = 0
@@ -34393,7 +34393,7 @@ make_P0_12 = function(upvalues)
         while true do
         if pc == 0 then
             -- 0000  R0 = forced.R0
-            setreg(0, reg(0))
+            setreg(0, upvalues[1].value)
             pc = 1
         elseif pc == 1 then
             -- 0001  R1 = 0
@@ -34484,7 +34484,7 @@ make_P0_11 = function(upvalues)
             pc = 4
         elseif pc == 4 then
             -- 0004  R3 = forced.R0
-            setreg(3, reg(0))
+            setreg(3, upvalues[1].value)
             pc = 5
         elseif pc == 5 then
             -- 0005  CALL R2, args=2, results=4
@@ -34994,7 +34994,7 @@ make_P0_9 = function(upvalues)
         while true do
         if pc == 0 then
             -- 0000  R1 = forced.R0
-            setreg(1, reg(0))
+            setreg(1, upvalues[1].value)
             pc = 1
         elseif pc == 1 then
             -- 0001  R0 = (forced.R1+0.5)
@@ -35070,7 +35070,7 @@ make_P0_8 = function(upvalues)
         while true do
         if pc == 0 then
             -- 0000  R1 = forced.R0
-            setreg(1, reg(0))
+            setreg(1, upvalues[1].value)
             pc = 1
         elseif pc == 1 then
             -- 0001  R0 = (forced.R1-0.5)
@@ -35146,7 +35146,7 @@ make_P0_7 = function(upvalues)
         while true do
         if pc == 0 then
             -- 0000  R1 = forced.R0
-            setreg(1, reg(0))
+            setreg(1, upvalues[1].value)
             pc = 1
         elseif pc == 1 then
             -- 0001  R0 = not R1
@@ -35158,7 +35158,7 @@ make_P0_7 = function(upvalues)
             pc = 3
         elseif pc == 3 then
             -- 0003  R0 = forced.R0
-            setreg(0, reg(0))
+            setreg(0, upvalues[2].value)
             pc = 4
         elseif pc == 4 then
             -- 0004  NOP
@@ -35169,7 +35169,7 @@ make_P0_7 = function(upvalues)
             pc = 6
         elseif pc == 6 then
             -- 0006  R4 = forced.R0
-            setreg(4, reg(0))
+            setreg(4, upvalues[1].value)
             pc = 7
         elseif pc == 7 then
             -- 0007  BRANCH_TRUTH R4
@@ -35211,7 +35211,7 @@ make_P0_7 = function(upvalues)
             pc = 17
         elseif pc == 17 then
             -- 0017  R0 = forced.R0
-            setreg(0, reg(0))
+            setreg(0, upvalues[2].value)
             pc = 18
         elseif pc == 18 then
             -- 0018  BRANCH_TRUTH R0
@@ -35299,7 +35299,7 @@ make_P0_6 = function(upvalues)
         while true do
         if pc == 0 then
             -- 0000  R1 = forced.R0
-            setreg(1, reg(0))
+            setreg(1, upvalues[1].value)
             pc = 1
         elseif pc == 1 then
             -- 0001  R0 = not R1
@@ -35311,7 +35311,7 @@ make_P0_6 = function(upvalues)
             pc = 3
         elseif pc == 3 then
             -- 0003  R0 = forced.R0
-            setreg(0, reg(0))
+            setreg(0, upvalues[2].value)
             pc = 4
         elseif pc == 4 then
             -- 0004  NOP
@@ -35322,7 +35322,7 @@ make_P0_6 = function(upvalues)
             pc = 6
         elseif pc == 6 then
             -- 0006  R4 = forced.R0
-            setreg(4, reg(0))
+            setreg(4, upvalues[1].value)
             pc = 7
         elseif pc == 7 then
             -- 0007  BRANCH_TRUTH R4
@@ -35428,7 +35428,7 @@ make_P0_5 = function(upvalues)
         while true do
         if pc == 0 then
             -- 0000  R1 = forced.R0
-            setreg(1, reg(0))
+            setreg(1, upvalues[1].value)
             pc = 1
         elseif pc == 1 then
             -- 0001  R0 = (forced.R1-0.05)
@@ -35504,7 +35504,7 @@ make_P0_4 = function(upvalues)
         while true do
         if pc == 0 then
             -- 0000  R1 = forced.R0
-            setreg(1, reg(0))
+            setreg(1, upvalues[1].value)
             pc = 1
         elseif pc == 1 then
             -- 0001  R0 = (forced.R1+0.05)
@@ -35580,7 +35580,7 @@ make_P0_3 = function(upvalues)
         while true do
         if pc == 0 then
             -- 0000  R1 = forced.R0
-            setreg(1, reg(0))
+            setreg(1, upvalues[1].value)
             pc = 1
         elseif pc == 1 then
             -- 0001  R0 = not R1
@@ -35592,7 +35592,7 @@ make_P0_3 = function(upvalues)
             pc = 3
         elseif pc == 3 then
             -- 0003  R0 = forced.R0
-            setreg(0, reg(0))
+            setreg(0, upvalues[2].value)
             pc = 4
         elseif pc == 4 then
             -- 0004  NOP
@@ -35603,7 +35603,7 @@ make_P0_3 = function(upvalues)
             pc = 6
         elseif pc == 6 then
             -- 0006  R4 = forced.R0
-            setreg(4, reg(0))
+            setreg(4, upvalues[1].value)
             pc = 7
         elseif pc == 7 then
             -- 0007  BRANCH_TRUTH R4
@@ -36037,7 +36037,7 @@ make_P0_2_0_1 = function(upvalues)
         while true do
         if pc == 0 then
             -- 0000  R1 = forced.R0
-            setreg(1, reg(0))
+            setreg(1, upvalues[1].value)
             pc = 1
         elseif pc == 1 then
             -- 0001  NOP
@@ -36107,7 +36107,7 @@ make_P0_2_0_1 = function(upvalues)
             pc = 20
         elseif pc == 20 then
             -- 0020  R2 = forced.R0
-            setreg(2, reg(0))
+            setreg(2, upvalues[5].value)
             pc = 21
         elseif pc == 21 then
             -- 0021  NOP
@@ -36230,7 +36230,7 @@ make_P0_2_0_0 = function(upvalues)
         while true do
         if pc == 0 then
             -- 0000  R1 = forced.R0
-            setreg(1, reg(0))
+            setreg(1, upvalues[1].value)
             pc = 1
         elseif pc == 1 then
             -- 0001  NOP
