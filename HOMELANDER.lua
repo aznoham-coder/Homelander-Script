@@ -1787,6 +1787,10 @@ make_P0_67 = function(upvalues)
             elseif pc == 15 then
                 -- 0015  R0['Text'] = R1
                 if typeof(reg(0)) == "Instance" then reg(0)["Text"] = reg(1) end
+                for _, cell in ipairs({upvalues[5], upvalues[6], upvalues[7], upvalues[8], upvalues[16], upvalues[20], upvalues[22]}) do
+                    local target = cell and cell.value
+                    if typeof(target) == "Instance" then target.Visible = upvalues[1].value end
+                end
                 return
             elseif pc == 17 then
                 -- 0017  R0 = forced.R0
