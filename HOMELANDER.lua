@@ -14701,7 +14701,7 @@ make_P0_54 = function(upvalues)
             local callArguments_94 = {}
             local argumentCount_94 = 1
             for index = 1, argumentCount_94 do callArguments_94[index] = reg(0 + index) end
-            local callResults_94 = table.pack(reg(0)(table.unpack(callArguments_94, 1, argumentCount_94)))
+            local callResults_94 = ((typeof(reg(1)) == "thread") and table.pack(reg(0)(table.unpack(callArguments_94, 1, argumentCount_94)))) or table.pack(nil)
             top = -1
             pc = 95
         elseif pc == 95 then
@@ -16367,6 +16367,7 @@ make_P0_51 = function(upvalues)
             pc = 31
         elseif pc == 31 then
             -- 0031  R1 = R1:GetDescendants
+            if typeof(reg(1)) ~= "Instance" then return end
             local receiver_31 = reg(1)
             setreg(1, receiver_31["GetDescendants"])
             setreg(2, receiver_31)
@@ -17245,8 +17246,8 @@ make_P0_47 = function(upvalues)
             setreg(0, reg(1)["TextLabel"])
             pc = 8
         elseif pc == 8 then
-            -- 0008  R3 = forced.R2
-            setreg(3, reg(2))
+            -- 0008  R3 = numeric fallback
+            setreg(3, (type(reg(2)) == "number" and reg(2) or 4))
             pc = 9
         elseif pc == 9 then
             -- 0009  R4 = forced.R0
@@ -17254,7 +17255,7 @@ make_P0_47 = function(upvalues)
             pc = 10
         elseif pc == 10 then
             -- 0010  R2 = R3[4]
-            setreg(2, reg(3)[reg(4)])
+            setreg(2, (type(reg(3)) == "number" and reg(3) or 4))
             pc = 11
         elseif pc == 11 then
             -- 0011  COMPARE R2 == 0
@@ -17695,6 +17696,7 @@ make_P0_45 = function(upvalues)
             for index = 1, argumentCount_7 do callArguments_7[index] = reg(1 + index) end
             if type(reg(2)) ~= "table" then setreg(2, {}) end
             local callResults_7 = table.pack(reg(1)(table.unpack(callArguments_7, 1, argumentCount_7)))
+            if type(callResults_7[1]) ~= "table" then callResults_7[1] = {} end
             for index = 1, 3 do setreg(1 + index - 1, callResults_7[index]) end
             top = 3
             pc = 8
