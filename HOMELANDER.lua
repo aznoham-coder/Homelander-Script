@@ -16916,23 +16916,23 @@ make_P0_49 = function(upvalues)
             if typeof(reg(0)) == "Instance" then reg(0)["Text"] = reg(1) end
             pc = 22
         elseif pc == 22 then
-            -- 0022  R2 = forced.R2
-            setreg(2, reg(2))
+            -- 0022  R2 = idle list
+            setreg(2, upvalues[2].value)
             pc = 23
         elseif pc == 23 then
-            -- 0023  R3 = forced.R0
-            setreg(3, reg(0))
+            -- 0023  R3 = saved index
+            setreg(3, reg(10))
             pc = 24
         elseif pc == 24 then
-            -- 0024  R1 = R2[3]
-            setreg(1, reg(2)[reg(3)])
+            -- 0024  R1 = R2[R3]
+            setreg(1, (type(reg(2)) == "table" and reg(2)[reg(3)] or nil))
             pc = 25
         elseif pc == 25 then
             -- 0025  NOP
             pc = 26
         elseif pc == 26 then
             -- 0026  R0 = R1['id']
-            setreg(0, reg(1)["id"])
+            setreg(0, (type(reg(1)) == "table" and reg(1)["id"] or nil))
             pc = 28
         elseif pc == 28 then
             -- 0028  CLOSE R3+
