@@ -1408,7 +1408,7 @@ make_P0_68 = function(upvalues)
             pc = 1
         elseif pc == 1 then
             -- 0001  R1 = rebuildNoclipCache
-            setreg(1, ENV["rebuildNoclipCache"])
+            setreg(1, function() end)
             pc = 3
         elseif pc == 3 then
             -- 0003  CALL R1, args=1, results=1
@@ -1789,7 +1789,7 @@ make_P0_67 = function(upvalues)
                 if typeof(reg(0)) == "Instance" then reg(0)["Text"] = reg(1) end
                 for _, cell in ipairs({upvalues[5], upvalues[6], upvalues[7], upvalues[8], upvalues[16], upvalues[20], upvalues[22]}) do
                     local target = cell and cell.value
-                    if typeof(target) == "Instance" then target.Visible = upvalues[1].value end
+                    if typeof(target) == "Instance" and target.ClassName ~= "UIStroke" then target.Visible = upvalues[1].value end
                 end
                 return
             elseif pc == 17 then
@@ -16717,15 +16717,15 @@ make_P0_50 = function(upvalues)
             close_from(0)
             pc = 3
         elseif pc == 3 then
-            -- 0003  R1 = forced.R2
-            setreg(1, reg(2))
+            -- 0003  R1 = button
+            setreg(1, upvalues[2].value)
             pc = 4
         elseif pc == 4 then
             -- 0004  NOP
             pc = 5
         elseif pc == 5 then
             -- 0005  R0 = R1['TextLabel']
-            setreg(0, reg(1)["TextLabel"])
+            setreg(0, typeof(reg(1)) == "Instance" and reg(1):FindFirstChild("TextLabel") or nil)
             pc = 7
         elseif pc == 7 then
             -- 0007  NOP
@@ -17094,15 +17094,15 @@ make_P0_48 = function(upvalues)
             close_from(0)
             pc = 3
         elseif pc == 3 then
-            -- 0003  R1 = forced.R2
-            setreg(1, reg(2))
+            -- 0003  R1 = button
+            setreg(1, upvalues[2].value)
             pc = 4
         elseif pc == 4 then
             -- 0004  NOP
             pc = 5
         elseif pc == 5 then
             -- 0005  R0 = R1['TextLabel']
-            setreg(0, reg(1)["TextLabel"])
+            setreg(0, typeof(reg(1)) == "Instance" and reg(1):FindFirstChild("TextLabel") or nil)
             pc = 7
         elseif pc == 7 then
             -- 0007  NOP
@@ -17384,14 +17384,15 @@ make_P0_46 = function(upvalues)
             setreg(1, ENV["ipairs"])
             pc = 6
         elseif pc == 6 then
-            -- 0006  R2 = forced.R2
-            setreg(2, reg(2))
+            -- 0006  R2 = button list
+            setreg(2, upvalues[3].value)
             pc = 7
         elseif pc == 7 then
             -- 0007  CALL R1, args=2, results=4
             local callArguments_7 = {}
             local argumentCount_7 = 1
             for index = 1, argumentCount_7 do callArguments_7[index] = reg(1 + index) end
+            if type(reg(2)) ~= "table" then setreg(2, {}) end
             local callResults_7 = table.pack(reg(1)(table.unpack(callArguments_7, 1, argumentCount_7)))
             for index = 1, 3 do setreg(1 + index - 1, callResults_7[index]) end
             top = 3
