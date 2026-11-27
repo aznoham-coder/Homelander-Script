@@ -14660,7 +14660,7 @@ make_P0_54 = function(upvalues)
             local callArguments_84 = {}
             local argumentCount_84 = 0
             for index = 1, argumentCount_84 do callArguments_84[index] = reg(0 + index) end
-            local callResults_84 = table.pack(reg(0)(table.unpack(callArguments_84, 1, argumentCount_84)))
+            local callResults_84 = type(reg(0)) == "function" and table.pack(reg(0)(table.unpack(callArguments_84, 1, argumentCount_84))) or table.pack(nil)
             top = -1
             pc = 85
         elseif pc == 85 then
@@ -16270,15 +16270,15 @@ make_P0_51 = function(upvalues)
             close_from(0)
             pc = 3
         elseif pc == 3 then
-            -- 0003  R1 = forced.R2
-            setreg(1, reg(2))
+            -- 0003  R1 = button
+            setreg(1, upvalues[2].value)
             pc = 4
         elseif pc == 4 then
             -- 0004  NOP
             pc = 5
         elseif pc == 5 then
             -- 0005  R0 = R1['TextLabel']
-            setreg(0, reg(1)["TextLabel"])
+            setreg(0, typeof(reg(1)) == "Instance" and reg(1):FindFirstChild("TextLabel") or nil)
             pc = 7
         elseif pc == 7 then
             -- 0007  NOP
@@ -17218,12 +17218,12 @@ make_P0_47 = function(upvalues)
         local pc = 0
         while true do
         if pc == 0 then
-            -- 0000  R2 = forced.R2
-            setreg(2, reg(2))
+            -- 0000  R2 = captured value
+            setreg(2, upvalues[2].value)
             pc = 1
         elseif pc == 1 then
             -- 0001  R1 = (forced.R2+1)
-            setreg(1, (reg(2)+1))
+            setreg(1, ((type(reg(2)) == "number" and reg(2) or 0)+1))
             pc = 2
         elseif pc == 2 then
             -- 0002  R0 = (forced.R1%3)
@@ -17386,6 +17386,7 @@ make_P0_46 = function(upvalues)
         elseif pc == 6 then
             -- 0006  R2 = button list
             setreg(2, upvalues[3].value)
+            if type(reg(2)) ~= "table" then setreg(2, {}) end
             pc = 7
         elseif pc == 7 then
             -- 0007  CALL R1, args=2, results=4
@@ -17684,14 +17685,15 @@ make_P0_45 = function(upvalues)
             setreg(1, ENV["ipairs"])
             pc = 6
         elseif pc == 6 then
-            -- 0006  R2 = forced.R2
-            setreg(2, reg(2))
+            -- 0006  R2 = button list
+            setreg(2, upvalues[3].value)
             pc = 7
         elseif pc == 7 then
             -- 0007  CALL R1, args=2, results=4
             local callArguments_7 = {}
             local argumentCount_7 = 1
             for index = 1, argumentCount_7 do callArguments_7[index] = reg(1 + index) end
+            if type(reg(2)) ~= "table" then setreg(2, {}) end
             local callResults_7 = table.pack(reg(1)(table.unpack(callArguments_7, 1, argumentCount_7)))
             for index = 1, 3 do setreg(1 + index - 1, callResults_7[index]) end
             top = 3
