@@ -1724,11 +1724,12 @@ make_P0_67 = function(upvalues)
         if pc <= 109 then
             if pc == 0 then
                 -- 0000  R1 = forced.R0
-                setreg(1, reg(0))
+                setreg(1, upvalues[1].value)
                 pc = 1
             elseif pc == 1 then
                 -- 0001  R0 = not R1
                 setreg(0, not reg(1))
+                upvalues[1].value = reg(0)
                 pc = 2
             elseif pc == 2 then
                 -- 0002  CLOSE R0+
@@ -1736,7 +1737,7 @@ make_P0_67 = function(upvalues)
                 pc = 3
             elseif pc == 3 then
                 -- 0003  R0 = forced.R2
-                setreg(0, reg(2))
+                setreg(0, upvalues[2].value)
                 pc = 4
             elseif pc == 4 then
                 -- 0004  NOP
@@ -1747,7 +1748,7 @@ make_P0_67 = function(upvalues)
                 pc = 6
             elseif pc == 6 then
                 -- 0006  R4 = forced.R0
-                setreg(4, reg(0))
+                setreg(4, upvalues[1].value)
                 pc = 7
             elseif pc == 7 then
                 -- 0007  BRANCH_TRUTH R4
@@ -1785,8 +1786,8 @@ make_P0_67 = function(upvalues)
                 pc = 15
             elseif pc == 15 then
                 -- 0015  R0['Text'] = R1
-                reg(0)["Text"] = reg(1)
-                pc = 17
+                if typeof(reg(0)) == "Instance" then reg(0)["Text"] = reg(1) end
+                return
             elseif pc == 17 then
                 -- 0017  R0 = forced.R0
                 setreg(0, reg(0))
