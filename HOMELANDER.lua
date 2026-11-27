@@ -14555,8 +14555,8 @@ make_P0_54 = function(upvalues)
             top = -1
             pc = 59
         elseif pc == 59 then
-            -- 0059  R0 = forced.R2
-            setreg(0, reg(2))
+            -- 0059  R0 = laser stroke
+            setreg(0, upvalues[5].value)
             pc = 60
         elseif pc == 60 then
             -- 0060  R2 = forced.R0
@@ -14643,7 +14643,7 @@ make_P0_54 = function(upvalues)
             pc = 80
         elseif pc == 80 then
             -- 0080  R0['Color'] = R1
-            reg(0)["Color"] = reg(1)
+            if typeof(reg(0)) == "Instance" then reg(0)["Color"] = reg(1) end
             pc = 82
         elseif pc == 82 then
             -- 0082  RETURN R0, count=1
@@ -14758,8 +14758,8 @@ make_P0_54 = function(upvalues)
             close_from(2)
             pc = 110
         elseif pc == 110 then
-            -- 0110  R0 = forced.R2
-            setreg(0, reg(2))
+            -- 0110  R0 = laser stroke
+            setreg(0, upvalues[5].value)
             pc = 111
         elseif pc == 111 then
             -- 0111  NOP_AUX
@@ -14794,7 +14794,7 @@ make_P0_54 = function(upvalues)
             pc = 120
         elseif pc == 120 then
             -- 0120  R0['Color'] = R1
-            reg(0)["Color"] = reg(1)
+            if typeof(reg(0)) == "Instance" then reg(0)["Color"] = reg(1) end
             pc = 122
         elseif pc == 122 then
             -- 0122  RETURN R0, count=1
@@ -16842,39 +16842,41 @@ make_P0_49 = function(upvalues)
         local pc = 0
         while true do
         if pc == 0 then
-            -- 0000  R2 = forced.R0
-            setreg(2, reg(0))
+            -- 0000  R2 = captured counter
+            setreg(2, (type(upvalues[1].value) == "number" and upvalues[1].value or 0))
             pc = 1
         elseif pc == 1 then
-            -- 0001  R4 = forced.R2
-            setreg(4, reg(2))
+            -- 0001  R4 = idle list
+            setreg(4, upvalues[2].value)
             pc = 2
         elseif pc == 2 then
             -- 0002  LENGTH
-            setreg(3, #reg(4))
+            setreg(3, (type(reg(4)) == "table" and #reg(4) or 0))
             pc = 3
         elseif pc == 3 then
             -- 0003  R1 = (forced.R2%forced.R3)
-            setreg(1, (reg(2)%reg(3)))
+            setreg(1, (reg(3) ~= 0 and (reg(2)%reg(3)) or 0))
             pc = 4
         elseif pc == 4 then
             -- 0004  R0 = (forced.R1+1)
             setreg(0, (reg(1)+1))
+            setreg(10, reg(0))
             pc = 5
         elseif pc == 5 then
             -- 0005  CLOSE R0+
             close_from(0)
             pc = 6
         elseif pc == 6 then
-            -- 0006  R1 = forced.R2
-            setreg(1, reg(2))
+            -- 0006  R1 = idle button
+            setreg(1, upvalues[3].value)
             pc = 7
         elseif pc == 7 then
             -- 0007  NOP
             pc = 8
         elseif pc == 8 then
             -- 0008  R0 = R1['TextLabel']
-            setreg(0, reg(1)["TextLabel"])
+            if typeof(reg(1)) ~= "Instance" then return end
+            setreg(0, reg(1):FindFirstChild("TextLabel"))
             pc = 10
         elseif pc == 10 then
             -- 0010  NOP
@@ -16884,23 +16886,23 @@ make_P0_49 = function(upvalues)
             setreg(2, "fly idle:\n")
             pc = 12
         elseif pc == 12 then
-            -- 0012  R5 = forced.R2
-            setreg(5, reg(2))
+            -- 0012  R5 = idle list
+            setreg(5, upvalues[2].value)
             pc = 13
         elseif pc == 13 then
-            -- 0013  R6 = forced.R0
-            setreg(6, reg(0))
+            -- 0013  R6 = saved index
+            setreg(6, reg(10))
             pc = 14
         elseif pc == 14 then
             -- 0014  R4 = R5[6]
-            setreg(4, reg(5)[reg(6)])
+            setreg(4, (type(reg(5)) == "table" and reg(5)[reg(6)] or {name = ""}))
             pc = 15
         elseif pc == 15 then
             -- 0015  NOP
             pc = 16
         elseif pc == 16 then
             -- 0016  R3 = R4['name']
-            setreg(3, reg(4)["name"])
+            setreg(3, (type(reg(4)) == "table" and tostring(reg(4)["name"] or "") or ""))
             pc = 18
         elseif pc == 18 then
             -- 0018  R1 = (forced.R2..forced.R3)
@@ -16911,7 +16913,7 @@ make_P0_49 = function(upvalues)
             pc = 20
         elseif pc == 20 then
             -- 0020  R0['Text'] = R1
-            reg(0)["Text"] = reg(1)
+            if typeof(reg(0)) == "Instance" then reg(0)["Text"] = reg(1) end
             pc = 22
         elseif pc == 22 then
             -- 0022  R2 = forced.R2
@@ -17219,8 +17221,8 @@ make_P0_47 = function(upvalues)
         local pc = 0
         while true do
         if pc == 0 then
-            -- 0000  R2 = captured value
-            setreg(2, upvalues[2].value)
+            -- 0000  R2 = captured counter
+            setreg(2, (type(upvalues[1].value) == "number" and upvalues[1].value or 0))
             pc = 1
         elseif pc == 1 then
             -- 0001  R1 = (forced.R2+1)
@@ -17229,37 +17231,39 @@ make_P0_47 = function(upvalues)
         elseif pc == 2 then
             -- 0002  R0 = (forced.R1%3)
             setreg(0, (reg(1)%3))
+            setreg(10, reg(0))
             pc = 3
         elseif pc == 3 then
             -- 0003  CLOSE R0+
             close_from(0)
             pc = 4
         elseif pc == 4 then
-            -- 0004  R1 = forced.R2
-            setreg(1, reg(2))
+            -- 0004  R1 = speed button
+            setreg(1, upvalues[2].value)
             pc = 5
         elseif pc == 5 then
             -- 0005  NOP
             pc = 6
         elseif pc == 6 then
             -- 0006  R0 = R1['TextLabel']
-            setreg(0, reg(1)["TextLabel"])
+            if typeof(reg(1)) ~= "Instance" then return end
+            setreg(0, reg(1):FindFirstChild("TextLabel"))
             pc = 8
         elseif pc == 8 then
-            -- 0008  R3 = numeric fallback
-            setreg(3, (type(reg(2)) == "number" and reg(2) or 4))
+            -- 0008  R3 = speeds table
+            setreg(3, upvalues[3].value)
             pc = 9
         elseif pc == 9 then
-            -- 0009  R4 = forced.R0
-            setreg(4, reg(0))
+            -- 0009  R4 = saved index
+            setreg(4, reg(10))
             pc = 10
         elseif pc == 10 then
-            -- 0010  R2 = R3[4]
-            setreg(2, (type(reg(3)) == "number" and reg(3) or 4))
+            -- 0010  R2 = R3[R4]
+            setreg(2, (type(reg(3)) == "table" and reg(3)[reg(4)] or 0))
             pc = 11
         elseif pc == 11 then
             -- 0011  COMPARE R2 == 0
-            pc = (reg(2) == 0) and 16 or 16
+            pc = (reg(2) == 1) and 13 or 16
         elseif pc == 13 then
             -- 0013  NOP
             pc = 14
@@ -17271,20 +17275,20 @@ make_P0_47 = function(upvalues)
             -- 0015  JUMP -> 26
             pc = 26
         elseif pc == 16 then
-            -- 0016  R3 = forced.R2
-            setreg(3, reg(2))
+            -- 0016  R3 = speeds table
+            setreg(3, upvalues[3].value)
             pc = 17
         elseif pc == 17 then
-            -- 0017  R4 = forced.R0
-            setreg(4, reg(0))
+            -- 0017  R4 = saved index
+            setreg(4, reg(10))
             pc = 18
         elseif pc == 18 then
-            -- 0018  R2 = R3[4]
-            setreg(2, reg(3)[reg(4)])
+            -- 0018  R2 = R3[R4]
+            setreg(2, (type(reg(3)) == "table" and reg(3)[reg(4)] or 0))
             pc = 19
         elseif pc == 19 then
             -- 0019  COMPARE R2 == 0
-            pc = (reg(2) == 0) and 24 or 24
+            pc = (reg(2) == 0.5) and 21 or 24
         elseif pc == 21 then
             -- 0021  NOP
             pc = 22
@@ -17307,7 +17311,7 @@ make_P0_47 = function(upvalues)
             pc = 27
         elseif pc == 27 then
             -- 0027  R0['Text'] = R1
-            reg(0)["Text"] = reg(1)
+            if typeof(reg(0)) == "Instance" then reg(0)["Text"] = tostring(reg(1)) end
             pc = 29
         elseif pc == 29 then
             -- 0029  RETURN R0, count=1
@@ -17385,8 +17389,8 @@ make_P0_46 = function(upvalues)
             setreg(1, ENV["ipairs"])
             pc = 6
         elseif pc == 6 then
-            -- 0006  R2 = button list
-            setreg(2, upvalues[3].value)
+            -- 0006  R2 = captured list
+            setreg(2, upvalues[2].value)
             if type(reg(2)) ~= "table" then setreg(2, {}) end
             pc = 7
         elseif pc == 7 then
@@ -17686,8 +17690,8 @@ make_P0_45 = function(upvalues)
             setreg(1, ENV["ipairs"])
             pc = 6
         elseif pc == 6 then
-            -- 0006  R2 = button list
-            setreg(2, upvalues[3].value)
+            -- 0006  R2 = captured list
+            setreg(2, upvalues[2].value)
             pc = 7
         elseif pc == 7 then
             -- 0007  CALL R1, args=2, results=4
@@ -17696,7 +17700,6 @@ make_P0_45 = function(upvalues)
             for index = 1, argumentCount_7 do callArguments_7[index] = reg(1 + index) end
             if type(reg(2)) ~= "table" then setreg(2, {}) end
             local callResults_7 = table.pack(reg(1)(table.unpack(callArguments_7, 1, argumentCount_7)))
-            if type(callResults_7[1]) ~= "table" then callResults_7[1] = {} end
             for index = 1, 3 do setreg(1 + index - 1, callResults_7[index]) end
             top = 3
             pc = 8
