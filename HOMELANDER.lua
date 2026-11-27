@@ -36304,7 +36304,7 @@ make_P0_2_0_0 = function(upvalues)
         elseif pc == 18 then
             -- 0018  CALL R0, args=1, results=1
             local callArguments_18 = {}
-            local argumentCount_18 = 0
+            local argumentCount_18 = 1
             for index = 1, argumentCount_18 do callArguments_18[index] = reg(0 + index) end
             local callResults_18 = table.pack(reg(0)(table.unpack(callArguments_18, 1, argumentCount_18)))
             top = -1
