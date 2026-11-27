@@ -36284,7 +36284,7 @@ make_P0_2_0_0 = function(upvalues)
             pc = 15
         elseif pc == 15 then
             -- 0015  callback dispatched directly by make_P0_2
-            pc = 36
+            pc = 19
         elseif pc == 16 then
             -- 0016  BRANCH_TRUTH R0
             local branchValue_16 = reg(0)
