@@ -36651,14 +36651,28 @@ local function homelanderToggleFly()
     end
 end
 
+local function homelanderNotify(text)
+    pcall(function()
+        game:GetService("StarterGui"):SetCore("SendNotification", {
+            Title = "HOMELANDER",
+            Text = tostring(text),
+            Duration = 3
+        })
+    end)
+end
+
 local HOMELANDER_LASER = {enabled = false, connection = nil, laserPart = nil, lastHit = {}}
 local function homelanderToggleLaser()
     local player = game.Players.LocalPlayer
     local character = player and player.Character
     local root = character and character:FindFirstChild("HumanoidRootPart")
     local head = character and (character:FindFirstChild("Head") or root)
-    if not root or not head then return end
+    if not root or not head then
+        homelanderNotify("Laser: personnage introuvable")
+        return
+    end
     HOMELANDER_LASER.enabled = not HOMELANDER_LASER.enabled
+    homelanderNotify("Laser " .. (HOMELANDER_LASER.enabled and "ON" or "OFF"))
     if HOMELANDER_LASER.enabled then
         local laserPart = Instance.new("Part")
         laserPart.Name = "HomelanderLaserBeam"
@@ -36848,9 +36862,12 @@ make_P0_2 = function(upvalues)
                     end
                     local currentState = buttonState
                     if directButton.Name == "TryingFlyBtn" then pcall(homelanderToggleFly) end
-                    if directButton.Name == "LaserEyesBtn" then
+                    if directButton.Name == "LaserEyesBtn" or directButton.Name == "CompoundBtn" then
                         local laserOk, laserErr = pcall(homelanderToggleLaser)
-                        if not laserOk then warn("HOMELANDER laser toggle error: " .. tostring(laserErr)) end
+                        if not laserOk then
+                            homelanderNotify("Laser erreur: " .. tostring(laserErr))
+                            warn("HOMELANDER laser toggle error: " .. tostring(laserErr))
+                        end
                     end
                     local ok, err = pcall(directCallback, colorTarget, currentState, currentState)
                     if not ok then warn("HOMELANDER button callback error: " .. tostring(err)) end
