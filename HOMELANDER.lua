@@ -15367,15 +15367,15 @@ make_P0_53 = function(upvalues)
                 top = -1
                 pc = 34
             elseif pc == 34 then
-                -- 0034  R1 = forced.R2
-                setreg(1, reg(2))
+                -- 0034  R1 = game.Players.LocalPlayer
+                setreg(1, ENV["game"]["Players"]["LocalPlayer"])
                 pc = 35
             elseif pc == 35 then
                 -- 0035  NOP
                 pc = 36
             elseif pc == 36 then
                 -- 0036  R0 = R1['Character']
-                setreg(0, reg(1)["Character"])
+                setreg(0, typeof(reg(1)) == "Instance" and reg(1)["Character"] or nil)
                 pc = 38
             elseif pc == 38 then
                 -- 0038  R1 = R0 or false
@@ -15935,15 +15935,15 @@ make_P0_52 = function(upvalues)
             top = -1
             pc = 34
         elseif pc == 34 then
-            -- 0034  R1 = forced.R2
-            setreg(1, reg(2))
+            -- 0034  R1 = game.Players.LocalPlayer
+            setreg(1, ENV["game"]["Players"]["LocalPlayer"])
             pc = 35
         elseif pc == 35 then
             -- 0035  NOP
             pc = 36
         elseif pc == 36 then
             -- 0036  R0 = R1['Character']
-            setreg(0, reg(1)["Character"])
+            setreg(0, typeof(reg(1)) == "Instance" and reg(1)["Character"] or nil)
             pc = 38
         elseif pc == 38 then
             -- 0038  R1 = R0 or false
