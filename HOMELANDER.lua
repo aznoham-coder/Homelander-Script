@@ -36661,42 +36661,12 @@ local function homelanderNotify(text)
     end)
 end
 
-local HOMELANDER_LASER = {enabled = false, connection = nil, parts = {}, lastHit = {}}
-local function homelanderMakeLaserPart(name, color, thickness)
-    local part = Instance.new("Part")
-    part.Name = name
-    part.Shape = Enum.PartType.Block
-    part.Material = Enum.Material.Neon
-    part.Color = color
-    part.Transparency = 0.05
-    part.Reflectance = 0
-    part.CanCollide = false
-    part.Anchored = true
-    part.CastShadow = false
-    part.Parent = workspace
-    part.Size = Vector3.new(thickness, thickness, 200)
-    return part
-end
-local function homelanderSetLaserPart(part, origin, endPosition, thickness)
-    local delta = endPosition - origin
-    local distance = delta.Magnitude
-    if distance < 0.1 then return end
-    part.Size = Vector3.new(thickness, thickness, distance)
-    part.CFrame = CFrame.lookAt(origin, endPosition)
-    part.Position = origin + delta.Unit * (distance / 2)
-end
-local function homelanderLaserAim()
-    local camera = workspace.CurrentCamera
-    local look = camera and camera.CFrame.LookVector or Vector3.new(0, 0, -1)
-    local aim = Vector3.new(look.X, look.Y * 0.35, look.Z)
-    if aim.Magnitude < 0.01 then aim = Vector3.new(0, 0, -1) end
-    return aim.Unit
-end
-local function homelanderTryFling(targetRoot, direction)
-    if not targetRoot then return end
+local HOMELANDER_FLING = {enabled = false, contactConnection = nil, clickConnection = nil, allButton = nil, lastHit = {}}
+local function homelanderApplyFling(targetRoot, direction)
+    if not targetRoot then return false end
     local now = tick()
-    if HOMELANDER_LASER.lastHit[targetRoot] and now - HOMELANDER_LASER.lastHit[targetRoot] < 0.15 then return end
-    HOMELANDER_LASER.lastHit[targetRoot] = now
+    if HOMELANDER_FLING.lastHit[targetRoot] and now - HOMELANDER_FLING.lastHit[targetRoot] < 0.15 then return false end
+    HOMELANDER_FLING.lastHit[targetRoot] = now
     local impulse = Vector3.new(0, 900, 0) + direction * 300
         + Vector3.new(math.random(-20, 20), 0, math.random(-20, 20))
     pcall(function() targetRoot.AssemblyLinearVelocity = impulse end)
@@ -36713,111 +36683,127 @@ local function homelanderTryFling(targetRoot, direction)
             if body then body:Destroy() end
         end)
     end)
-    if not HOMELANDER_LASER.flingNotified then
-        HOMELANDER_LASER.flingNotified = true
-        homelanderNotify("Laser fling!")
-    end
+    return true
 end
-local function homelanderToggleLaser()
+local function homelanderFlingDirection(fromRoot, targetRoot)
+    local delta = targetRoot.Position - fromRoot.Position
+    if delta.Magnitude > 0.1 then return delta.Unit end
+    return fromRoot.CFrame.LookVector
+end
+local function homelanderOtherPlayerRoots()
+    local player = game.Players.LocalPlayer
+    local roots = {}
+    for _, other in ipairs(game.Players:GetPlayers()) do
+        if other ~= player then
+            local currentCharacter = other.Character
+            local currentRoot = currentCharacter and currentCharacter:FindFirstChild("HumanoidRootPart")
+            if currentRoot then table.insert(roots, currentRoot) end
+        end
+    end
+    return roots
+end
+local function homelanderFlingAll()
     local player = game.Players.LocalPlayer
     local character = player and player.Character
     local root = character and character:FindFirstChild("HumanoidRootPart")
-    local head = character and (character:FindFirstChild("Head") or root)
-    if not root or not head then
-        homelanderNotify("Laser: personnage introuvable")
+    if not root then
+        homelanderNotify("Fling All: personnage introuvable")
+        return 0
+    end
+    local count = 0
+    for _, targetRoot in ipairs(homelanderOtherPlayerRoots()) do
+        if homelanderApplyFling(targetRoot, homelanderFlingDirection(root, targetRoot)) then count = count + 1 end
+    end
+    homelanderNotify("Fling All: " .. count .. " joueur(s)")
+    return count
+end
+local function homelanderFlingUnderCursor()
+    local player = game.Players.LocalPlayer
+    local character = player and player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    if not root then return false end
+    local camera = workspace.CurrentCamera
+    local mouse = player:GetMouse()
+    if not camera or not mouse then return false end
+    local ray = camera:ScreenPointToRay(mouse.X, mouse.Y)
+    local origin, look = ray.Origin, ray.Direction
+    local params = RaycastParams.new()
+    params.FilterType = Enum.RaycastFilterType.Exclude
+    params.FilterDescendantsInstances = {character}
+    local result = workspace:Raycast(origin, look * 1000, params)
+    local maxDistance = result and (result.Position - origin).Magnitude or 1000
+    local bestRoot, bestDistance
+    for _, targetRoot in ipairs(homelanderOtherPlayerRoots()) do
+        local offset = targetRoot.Position - origin
+        local along = offset:Dot(look)
+        if along >= 0 then
+            local closest = origin + look * math.min(along, maxDistance)
+            local distance = (targetRoot.Position - closest).Magnitude
+            if distance <= 10 and (not bestDistance or distance < bestDistance) then
+                bestRoot, bestDistance = targetRoot, distance
+            end
+        end
+    end
+    if bestRoot then
+        return homelanderApplyFling(bestRoot, homelanderFlingDirection(root, bestRoot))
+    end
+    return false
+end
+local function homelanderToggleFling()
+    local player = game.Players.LocalPlayer
+    local character = player and player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    if not root then
+        homelanderNotify("Fling: personnage introuvable")
         return
     end
-    HOMELANDER_LASER.enabled = not HOMELANDER_LASER.enabled
-    homelanderNotify("Laser " .. (HOMELANDER_LASER.enabled and "ON" or "OFF"))
-    if HOMELANDER_LASER.enabled then
-        HOMELANDER_LASER.flingNotified = false
-        local eyeOrigins = {
-            head.CFrame:PointToWorldSpace(Vector3.new(-0.35, 0.35, -0.9)),
-            head.CFrame:PointToWorldSpace(Vector3.new(0.35, 0.35, -0.9))
-        }
-        local aim = homelanderLaserAim()
-        local mid = (eyeOrigins[1] + eyeOrigins[2]) / 2
-        local initialParams = RaycastParams.new()
-        initialParams.FilterType = Enum.RaycastFilterType.Exclude
-        initialParams.FilterDescendantsInstances = {character}
-        local initialResult = workspace:Raycast(mid, aim * 500, initialParams)
-        local initialEnd = mid + aim * 500
-        if initialResult then initialEnd = initialResult.Position end
-        for index = 1, 2 do
-            local outer = homelanderMakeLaserPart("HomelanderLaserBeam" .. index, Color3.fromRGB(255, 25, 25), 0.75)
-            local core = homelanderMakeLaserPart("HomelanderLaserCore" .. index, Color3.fromRGB(255, 235, 210), 0.28)
-            homelanderSetLaserPart(outer, eyeOrigins[index], initialEnd, 0.75)
-            homelanderSetLaserPart(core, eyeOrigins[index], initialEnd, 0.28)
-            table.insert(HOMELANDER_LASER.parts, {outer = outer, core = core, index = index})
-        end
-        if not HOMELANDER_LASER.connection then
-            HOMELANDER_LASER.connection = game:GetService("RunService").RenderStepped:Connect(function()
-                local ok, err = pcall(function()
-                    if not HOMELANDER_LASER.enabled then return end
-                    local currentCharacter = player and player.Character
-                    local currentRoot = currentCharacter and currentCharacter:FindFirstChild("HumanoidRootPart")
-                    local currentHead = currentCharacter and (currentCharacter:FindFirstChild("Head") or currentRoot)
-                    if not currentRoot or not currentHead then return end
-                    local aim = homelanderLaserAim()
-                    local origins = {
-                        currentHead.CFrame:PointToWorldSpace(Vector3.new(-0.35, 0.35, -0.9)),
-                        currentHead.CFrame:PointToWorldSpace(Vector3.new(0.35, 0.35, -0.9))
-                    }
-                    local mid = (origins[1] + origins[2]) / 2
-                    local params = RaycastParams.new()
-                    params.FilterType = Enum.RaycastFilterType.Exclude
-                    params.FilterDescendantsInstances = {currentCharacter}
-                    local result = workspace:Raycast(mid, aim * 500, params)
-                    local endPosition = mid + aim * 500
-                    if result then endPosition = result.Position end
-                    for _, beam in ipairs(HOMELANDER_LASER.parts) do
-                        if beam.outer and beam.outer.Parent then
-                            homelanderSetLaserPart(beam.outer, origins[beam.index], endPosition, 0.75)
-                        end
-                        if beam.core and beam.core.Parent then
-                            homelanderSetLaserPart(beam.core, origins[beam.index], endPosition, 0.28)
-                        end
+    HOMELANDER_FLING.enabled = not HOMELANDER_FLING.enabled
+    homelanderNotify("Fling " .. (HOMELANDER_FLING.enabled and "ON" or "OFF"))
+    if HOMELANDER_FLING.enabled then
+        if not HOMELANDER_FLING.contactConnection then
+            HOMELANDER_FLING.contactConnection = game:GetService("RunService").Heartbeat:Connect(function()
+                if not HOMELANDER_FLING.enabled then return end
+                local currentCharacter = player and player.Character
+                local currentRoot = currentCharacter and currentCharacter:FindFirstChild("HumanoidRootPart")
+                if not currentRoot then return end
+                for _, targetRoot in ipairs(homelanderOtherPlayerRoots()) do
+                    if (targetRoot.Position - currentRoot.Position).Magnitude <= 15 then
+                        homelanderApplyFling(targetRoot, homelanderFlingDirection(currentRoot, targetRoot))
                     end
-                    local direction = endPosition - mid
-                    local distance = direction.Magnitude
-                    if distance > 0.1 then direction = direction.Unit else direction = aim end
-                    local function checkRoot(targetRoot)
-                        if not targetRoot then return end
-                        if targetRoot == currentRoot then return end
-                        local offset = targetRoot.Position - mid
-                        local along = offset:Dot(direction)
-                        if along < -8 or along > distance + 40 then return end
-                        local clamped = math.clamp(along, 0, distance)
-                        local closest = mid + direction * clamped
-                        if (targetRoot.Position - closest).Magnitude <= 12 then
-                            homelanderTryFling(targetRoot, direction)
-                        end
-                    end
-                    if result then
-                        local hitModel = result.Instance and result.Instance:FindFirstAncestorOfClass("Model")
-                        checkRoot(hitModel and hitModel:FindFirstChild("HumanoidRootPart"))
-                    end
-                    for _, other in ipairs(game.Players:GetPlayers()) do
-                        if other ~= player then
-                            local otherCharacter = other.Character
-                            checkRoot(otherCharacter and otherCharacter:FindFirstChild("HumanoidRootPart"))
-                        end
-                    end
-                end)
-                if not ok then warn("HOMELANDER laser loop error: " .. tostring(err)) end
+                end
             end)
         end
     else
-        HOMELANDER_LASER.enabled = false
-        for _, beam in ipairs(HOMELANDER_LASER.parts) do
-            if beam.outer then beam.outer:Destroy() end
-            if beam.core then beam.core:Destroy() end
+        if HOMELANDER_FLING.contactConnection then
+            HOMELANDER_FLING.contactConnection:Disconnect()
+            HOMELANDER_FLING.contactConnection = nil
         end
-        table.clear(HOMELANDER_LASER.parts)
-        if HOMELANDER_LASER.connection then HOMELANDER_LASER.connection:Disconnect() HOMELANDER_LASER.connection = nil end
-        table.clear(HOMELANDER_LASER.lastHit)
+        table.clear(HOMELANDER_FLING.lastHit)
     end
 end
+local function homelanderCreateFlingAllButton(template)
+    if HOMELANDER_FLING.allButton then return end
+    pcall(function()
+        local button = template:Clone()
+        button.Name = "FlingAllBtn"
+        button.Position = template.Position + UDim2.new(0, 0, 0, 48)
+        button.Parent = template.Parent
+        local label = button:FindFirstChild("TextLabel")
+        if typeof(label) == "Instance" then label.Text = "Fling All" end
+        button.MouseButton1Click:Connect(function()
+            pcall(homelanderFlingAll)
+        end)
+        HOMELANDER_FLING.allButton = button
+    end)
+end
+pcall(function()
+    HOMELANDER_FLING.clickConnection = game:GetService("UserInputService").InputBegan:Connect(function(input, processed)
+        if processed then return end
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            pcall(homelanderFlingUnderCursor)
+        end
+    end)
+end)
 
 make_P0_2 = function(upvalues)
     upvalues = upvalues or {}
@@ -36937,15 +36923,25 @@ make_P0_2 = function(upvalues)
                     end
                     local currentState = buttonState
                     if directButton.Name == "TryingFlyBtn" then pcall(homelanderToggleFly) end
-                    if directButton.Name == "LaserEyesBtn" or directButton.Name == "CompoundBtn" then
-                        local laserOk, laserErr = pcall(homelanderToggleLaser)
-                        if not laserOk then
-                            homelanderNotify("Laser erreur: " .. tostring(laserErr))
-                            warn("HOMELANDER laser toggle error: " .. tostring(laserErr))
+                    if directButton.Name == "FlingBtn" then
+                        homelanderCreateFlingAllButton(directButton)
+                        local flingOk, flingErr = pcall(homelanderToggleFling)
+                        if not flingOk then
+                            homelanderNotify("Fling erreur: " .. tostring(flingErr))
+                            warn("HOMELANDER fling toggle error: " .. tostring(flingErr))
                         end
+                        local flingLabel = directButton:FindFirstChild("TextLabel")
+                        if typeof(flingLabel) == "Instance" then
+                            pcall(function()
+                                flingLabel.Text = HOMELANDER_FLING.enabled and "Fling: ON" or "Fling: OFF"
+                            end)
+                        end
+                    elseif directButton.Name == "FlingAllBtn" then
+                        pcall(homelanderFlingAll)
+                    else
+                        local ok, err = pcall(directCallback, colorTarget, currentState, currentState)
+                        if not ok then warn("HOMELANDER button callback error: " .. tostring(err)) end
                     end
-                    local ok, err = pcall(directCallback, colorTarget, currentState, currentState)
-                    if not ok then warn("HOMELANDER button callback error: " .. tostring(err)) end
                     buttonState = not currentState
                 end
                 local clickSignal = directButton["MouseButton1Click"]
