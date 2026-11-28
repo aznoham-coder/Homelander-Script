@@ -15328,7 +15328,11 @@ make_P0_53 = function(upvalues)
                 pc = 27
             elseif pc == 27 then
                 -- 0027  R0['Color'] = R1
-                reg(0)["Color"] = reg(1)
+                local colorTarget = upvalues[3] and upvalues[3].value
+                if typeof(colorTarget) ~= "Instance" then colorTarget = reg(0) end
+                if typeof(colorTarget) == "Instance" then
+                    pcall(function() colorTarget["Color"] = reg(1) end)
+                end
                 pc = 29
             elseif pc == 29 then
                 -- 0029  R0 = forced.R0
@@ -15892,7 +15896,11 @@ make_P0_52 = function(upvalues)
             pc = 27
         elseif pc == 27 then
             -- 0027  R0['Color'] = R1
-            reg(0)["Color"] = reg(1)
+            local colorTarget = upvalues[3] and upvalues[3].value
+            if typeof(colorTarget) ~= "Instance" then colorTarget = reg(0) end
+            if typeof(colorTarget) == "Instance" then
+                pcall(function() colorTarget["Color"] = reg(1) end)
+            end
             pc = 29
         elseif pc == 29 then
             -- 0029  R0 = forced.R0
