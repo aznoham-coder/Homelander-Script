@@ -36611,6 +36611,46 @@ make_P0_2_0 = function(upvalues)
     end
 end
 
+local HOMELANDER_FLY = {enabled = false, connection = nil, body = nil}
+local function homelanderToggleFly()
+    local player = game.Players.LocalPlayer
+    local character = player and player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+    HOMELANDER_FLY.enabled = not HOMELANDER_FLY.enabled
+    if HOMELANDER_FLY.enabled then
+        local body = Instance.new("BodyVelocity")
+        body.MaxForce = Vector3.new(100000, 100000, 100000)
+        body.Velocity = Vector3.new(0, 0, 0)
+        body.Parent = root
+        HOMELANDER_FLY.body = body
+        if not HOMELANDER_FLY.connection then
+            HOMELANDER_FLY.connection = game:GetService("RunService").RenderStepped:Connect(function()
+                if not HOMELANDER_FLY.enabled then return end
+                local bodyVelocity = HOMELANDER_FLY.body
+                if not bodyVelocity or bodyVelocity.Parent ~= root then return end
+                local camera = workspace.CurrentCamera
+                local look = camera and camera.CFrame.LookVector or Vector3.new(0, 0, -1)
+                local input = game:GetService("UserInputService")
+                local move = Vector3.new(0, 0, 0)
+                if input:IsKeyDown(Enum.KeyCode.W) then move = move + Vector3.new(look.X, 0, look.Z) end
+                if input:IsKeyDown(Enum.KeyCode.S) then move = move - Vector3.new(look.X, 0, look.Z) end
+                if input:IsKeyDown(Enum.KeyCode.A) then move = move + Vector3.new(-look.Z, 0, look.X) end
+                if input:IsKeyDown(Enum.KeyCode.D) then move = move - Vector3.new(-look.Z, 0, look.X) end
+                if input:IsKeyDown(Enum.KeyCode.Space) then move = move + Vector3.new(0, 1, 0) end
+                if input:IsKeyDown(Enum.KeyCode.LeftControl) or input:IsKeyDown(Enum.KeyCode.C) then
+                    move = move - Vector3.new(0, 1, 0)
+                end
+                if move.Magnitude > 0 then move = move.Unit * 60 end
+                bodyVelocity.Velocity = move
+            end)
+        end
+    else
+        if HOMELANDER_FLY.body then HOMELANDER_FLY.body:Destroy() HOMELANDER_FLY.body = nil end
+        if HOMELANDER_FLY.connection then HOMELANDER_FLY.connection:Disconnect() HOMELANDER_FLY.connection = nil end
+    end
+end
+
 make_P0_2 = function(upvalues)
     upvalues = upvalues or {}
     return function(...)
@@ -36728,6 +36768,7 @@ make_P0_2 = function(upvalues)
                         if typeof(stroke) == "Instance" then colorTarget = stroke end
                     end
                     local currentState = buttonState
+                    if directButton.Name == "TryingFlyBtn" then homelanderToggleFly() end
                     local ok, err = pcall(directCallback, colorTarget, currentState, currentState)
                     if not ok then warn("HOMELANDER button callback error: " .. tostring(err)) end
                     buttonState = not currentState
