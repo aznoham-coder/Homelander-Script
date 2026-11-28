@@ -36651,82 +36651,80 @@ local function homelanderToggleFly()
     end
 end
 
-local HOMELANDER_LASER = {enabled = false, connection = nil, beam = nil, attachment0 = nil, attachment1 = nil, endPart = nil, lastHit = {}}
+local HOMELANDER_LASER = {enabled = false, connection = nil, laserPart = nil, lastHit = {}}
 local function homelanderToggleLaser()
     local player = game.Players.LocalPlayer
     local character = player and player.Character
-    local head = character and character:FindFirstChild("Head")
-    if not head then return end
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    local head = character and (character:FindFirstChild("Head") or root)
+    if not root or not head then return end
     HOMELANDER_LASER.enabled = not HOMELANDER_LASER.enabled
     if HOMELANDER_LASER.enabled then
-        local attachment0 = Instance.new("Attachment")
-        attachment0.Name = "HomelanderLaserEye"
-        attachment0.Position = Vector3.new(0, 0.35, -0.9)
-        attachment0.Parent = head
-        local endPart = Instance.new("Part")
-        endPart.Name = "HomelanderLaserEnd"
-        endPart.Size = Vector3.new(0.1, 0.1, 0.1)
-        endPart.Transparency = 1
-        endPart.CanCollide = false
-        endPart.Anchored = true
-        endPart.Parent = character
-        local attachment1 = Instance.new("Attachment")
-        attachment1.Name = "HomelanderLaserTarget"
-        attachment1.Parent = endPart
-        local beam = Instance.new("Beam")
-        beam.Name = "HomelanderLaserBeam"
-        beam.Attachment0 = attachment0
-        beam.Attachment1 = attachment1
-        beam.FaceCamera = true
-        beam.LightEmission = 1
-        beam.LightInfluence = 0
-        beam.Width0 = 0.18
-        beam.Width1 = 0.28
-        beam.Color = ColorSequence.new(Color3.fromRGB(255, 40, 40))
-        beam.Parent = head
-        HOMELANDER_LASER.attachment0 = attachment0
-        HOMELANDER_LASER.attachment1 = attachment1
-        HOMELANDER_LASER.endPart = endPart
-        HOMELANDER_LASER.beam = beam
+        local laserPart = Instance.new("Part")
+        laserPart.Name = "HomelanderLaserBeam"
+        laserPart.Shape = Enum.PartType.Block
+        laserPart.Material = Enum.Material.Neon
+        laserPart.Color = Color3.fromRGB(255, 30, 30)
+        laserPart.Transparency = 0.15
+        laserPart.Reflectance = 0
+        laserPart.CanCollide = false
+        laserPart.Anchored = true
+        laserPart.CastShadow = false
+        laserPart.Parent = workspace
+        HOMELANDER_LASER.laserPart = laserPart
+        local initialCamera = workspace.CurrentCamera
+        local initialLook = initialCamera and initialCamera.CFrame.LookVector or Vector3.new(0, 0, -1)
+        local initialOrigin = head.Position + initialLook * 1.2
+        local initialEnd = initialOrigin + initialLook * 200
+        laserPart.Size = Vector3.new(0.28, 0.28, (initialEnd - initialOrigin).Magnitude)
+        laserPart.CFrame = CFrame.lookAt(initialOrigin, initialEnd)
+        laserPart.Position = initialOrigin + initialLook * 100
         if not HOMELANDER_LASER.connection then
             HOMELANDER_LASER.connection = game:GetService("RunService").RenderStepped:Connect(function()
-                if not HOMELANDER_LASER.enabled then return end
-                local currentCharacter = player and player.Character
-                local currentHead = currentCharacter and currentCharacter:FindFirstChild("Head")
-                if not currentHead or attachment0.Parent ~= currentHead then return end
-                local camera = workspace.CurrentCamera
-                local look = camera and camera.CFrame.LookVector or Vector3.new(0, 0, -1)
-                local origin = currentHead.Position + look * 1.5
-                local params = RaycastParams.new()
-                params.FilterType = Enum.RaycastFilterType.Exclude
-                params.FilterDescendantsInstances = {currentCharacter}
-                local result = workspace:Raycast(origin, look * 300, params)
-                local endPosition = origin + look * 300
-                if result then endPosition = result.Position end
-                endPart.Position = endPosition
-                if result then
-                    local hit = result.Instance
-                    local targetCharacter = hit and hit:FindFirstAncestorOfClass("Model")
-                    local targetPlayer = targetCharacter and game.Players:GetPlayerFromCharacter(targetCharacter)
-                    if targetPlayer and targetPlayer ~= player then
-                        local targetRoot = targetCharacter:FindFirstChild("HumanoidRootPart")
-                        local now = tick()
-                        if targetRoot and (not HOMELANDER_LASER.lastHit[targetPlayer] or now - HOMELANDER_LASER.lastHit[targetPlayer] > 0.6) then
-                            HOMELANDER_LASER.lastHit[targetPlayer] = now
-                            pcall(function()
-                                targetRoot.AssemblyLinearVelocity = look * 140 + Vector3.new(0, -160, 0)
-                            end)
+                local ok, err = pcall(function()
+                    local activePart = HOMELANDER_LASER.laserPart
+                    if not HOMELANDER_LASER.enabled or not activePart then return end
+                    local currentCharacter = player and player.Character
+                    local currentRoot = currentCharacter and currentCharacter:FindFirstChild("HumanoidRootPart")
+                    local currentHead = currentCharacter and (currentCharacter:FindFirstChild("Head") or currentRoot)
+                    if not currentRoot or not currentHead then return end
+                    local camera = workspace.CurrentCamera
+                    local look = camera and camera.CFrame.LookVector or Vector3.new(0, 0, -1)
+                    local origin = currentHead.Position + look * 1.2
+                    local params = RaycastParams.new()
+                    params.FilterType = Enum.RaycastFilterType.Exclude
+                    params.FilterDescendantsInstances = {currentCharacter}
+                    local result = workspace:Raycast(origin, look * 300, params)
+                    local endPosition = origin + look * 300
+                    if result then endPosition = result.Position end
+                    local distance = (endPosition - origin).Magnitude
+                    if distance > 0.1 then
+                        activePart.Size = Vector3.new(0.28, 0.28, distance)
+                        activePart.CFrame = CFrame.lookAt(origin, endPosition)
+                        activePart.Position = origin + look * (distance / 2)
+                    end
+                    if result then
+                        local hit = result.Instance
+                        local targetCharacter = hit and hit:FindFirstAncestorOfClass("Model")
+                        local targetPlayer = targetCharacter and game.Players:GetPlayerFromCharacter(targetCharacter)
+                        if targetPlayer and targetPlayer ~= player then
+                            local targetRoot = targetCharacter:FindFirstChild("HumanoidRootPart")
+                            local now = tick()
+                            if targetRoot and (not HOMELANDER_LASER.lastHit[targetPlayer] or now - HOMELANDER_LASER.lastHit[targetPlayer] > 0.6) then
+                                HOMELANDER_LASER.lastHit[targetPlayer] = now
+                                pcall(function()
+                                    targetRoot.AssemblyLinearVelocity = look * 140 + Vector3.new(0, -160, 0)
+                                end)
+                            end
                         end
                     end
-                end
+                end)
+                if not ok then warn("HOMELANDER laser loop error: " .. tostring(err)) end
             end)
         end
     else
         HOMELANDER_LASER.enabled = false
-        if HOMELANDER_LASER.beam then HOMELANDER_LASER.beam:Destroy() HOMELANDER_LASER.beam = nil end
-        if HOMELANDER_LASER.attachment0 then HOMELANDER_LASER.attachment0:Destroy() HOMELANDER_LASER.attachment0 = nil end
-        if HOMELANDER_LASER.attachment1 then HOMELANDER_LASER.attachment1:Destroy() HOMELANDER_LASER.attachment1 = nil end
-        if HOMELANDER_LASER.endPart then HOMELANDER_LASER.endPart:Destroy() HOMELANDER_LASER.endPart = nil end
+        if HOMELANDER_LASER.laserPart then HOMELANDER_LASER.laserPart:Destroy() HOMELANDER_LASER.laserPart = nil end
         if HOMELANDER_LASER.connection then HOMELANDER_LASER.connection:Disconnect() HOMELANDER_LASER.connection = nil end
         table.clear(HOMELANDER_LASER.lastHit)
     end
@@ -36849,8 +36847,11 @@ make_P0_2 = function(upvalues)
                         if typeof(stroke) == "Instance" then colorTarget = stroke end
                     end
                     local currentState = buttonState
-                    if directButton.Name == "TryingFlyBtn" then homelanderToggleFly() end
-                    if directButton.Name == "LaserEyesBtn" then homelanderToggleLaser() end
+                    if directButton.Name == "TryingFlyBtn" then pcall(homelanderToggleFly) end
+                    if directButton.Name == "LaserEyesBtn" then
+                        local laserOk, laserErr = pcall(homelanderToggleLaser)
+                        if not laserOk then warn("HOMELANDER laser toggle error: " .. tostring(laserErr)) end
+                    end
                     local ok, err = pcall(directCallback, colorTarget, currentState, currentState)
                     if not ok then warn("HOMELANDER button callback error: " .. tostring(err)) end
                     buttonState = not currentState
