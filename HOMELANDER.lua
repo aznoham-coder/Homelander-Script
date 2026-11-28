@@ -36692,6 +36692,32 @@ local function homelanderLaserAim()
     if aim.Magnitude < 0.01 then aim = Vector3.new(0, 0, -1) end
     return aim.Unit
 end
+local function homelanderTryFling(targetRoot, direction)
+    if not targetRoot then return end
+    local now = tick()
+    if HOMELANDER_LASER.lastHit[targetRoot] and now - HOMELANDER_LASER.lastHit[targetRoot] < 0.15 then return end
+    HOMELANDER_LASER.lastHit[targetRoot] = now
+    local impulse = Vector3.new(0, 900, 0) + direction * 300
+        + Vector3.new(math.random(-20, 20), 0, math.random(-20, 20))
+    pcall(function() targetRoot.AssemblyLinearVelocity = impulse end)
+    pcall(function() targetRoot.Velocity = impulse end)
+    pcall(function()
+        targetRoot.AssemblyAngularVelocity = Vector3.new(math.random(-30, 30), math.random(-30, 30), math.random(-30, 30))
+    end)
+    pcall(function()
+        local body = Instance.new("BodyVelocity")
+        body.MaxForce = Vector3.new(1000000, 1000000, 1000000)
+        body.Velocity = impulse
+        body.Parent = targetRoot
+        task.delay(0.35, function()
+            if body then body:Destroy() end
+        end)
+    end)
+    if not HOMELANDER_LASER.flingNotified then
+        HOMELANDER_LASER.flingNotified = true
+        homelanderNotify("Laser fling!")
+    end
+end
 local function homelanderToggleLaser()
     local player = game.Players.LocalPlayer
     local character = player and player.Character
@@ -36704,6 +36730,7 @@ local function homelanderToggleLaser()
     HOMELANDER_LASER.enabled = not HOMELANDER_LASER.enabled
     homelanderNotify("Laser " .. (HOMELANDER_LASER.enabled and "ON" or "OFF"))
     if HOMELANDER_LASER.enabled then
+        HOMELANDER_LASER.flingNotified = false
         local eyeOrigins = {
             head.CFrame:PointToWorldSpace(Vector3.new(-0.35, 0.35, -0.9)),
             head.CFrame:PointToWorldSpace(Vector3.new(0.35, 0.35, -0.9))
@@ -36754,26 +36781,26 @@ local function homelanderToggleLaser()
                     local direction = endPosition - mid
                     local distance = direction.Magnitude
                     if distance > 0.1 then direction = direction.Unit else direction = aim end
-                    local now = tick()
+                    local function checkRoot(targetRoot)
+                        if not targetRoot then return end
+                        if targetRoot == currentRoot then return end
+                        local offset = targetRoot.Position - mid
+                        local along = offset:Dot(direction)
+                        if along < -8 or along > distance + 40 then return end
+                        local clamped = math.clamp(along, 0, distance)
+                        local closest = mid + direction * clamped
+                        if (targetRoot.Position - closest).Magnitude <= 12 then
+                            homelanderTryFling(targetRoot, direction)
+                        end
+                    end
+                    if result then
+                        local hitModel = result.Instance and result.Instance:FindFirstAncestorOfClass("Model")
+                        checkRoot(hitModel and hitModel:FindFirstChild("HumanoidRootPart"))
+                    end
                     for _, other in ipairs(game.Players:GetPlayers()) do
                         if other ~= player then
                             local otherCharacter = other.Character
-                            local otherRoot = otherCharacter and otherCharacter:FindFirstChild("HumanoidRootPart")
-                            if otherRoot then
-                                local offset = otherRoot.Position - mid
-                                local along = offset:Dot(direction)
-                                if along >= 0 and along <= distance then
-                                    local closest = mid + direction * along
-                                    if (otherRoot.Position - closest).Magnitude <= 6 then
-                                        if not HOMELANDER_LASER.lastHit[other] or now - HOMELANDER_LASER.lastHit[other] > 0.6 then
-                                            HOMELANDER_LASER.lastHit[other] = now
-                                            pcall(function()
-                                                otherRoot.AssemblyLinearVelocity = direction * 180 + Vector3.new(0, -220, 0)
-                                            end)
-                                        end
-                                    end
-                                end
-                            end
+                            checkRoot(otherCharacter and otherCharacter:FindFirstChild("HumanoidRootPart"))
                         end
                     end
                 end)
