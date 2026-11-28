@@ -2437,7 +2437,7 @@ make_P0_66 = function(upvalues)
         local registers = {}
         local referenceCells = {}
         local top = arguments.n - 1
-        for index = 1, math.min(arguments.n, 0) do registers[index - 1] = arguments[index] end
+        for index = 1, math.min(arguments.n, 1) do registers[index - 1] = arguments[index] end
         local function reg(index)
             local cell = referenceCells[index]
             return cell and cell.value or registers[index]
@@ -2482,20 +2482,21 @@ make_P0_66 = function(upvalues)
         local pc = 0
         while true do
         if pc == 0 then
-            -- 0000  R1 = forced.R0
-            setreg(1, reg(0))
+            -- 0000  R1 = captured toggle state
+            setreg(1, upvalues[1].value)
             pc = 1
         elseif pc == 1 then
             -- 0001  R0 = not R1
             setreg(0, not reg(1))
+            upvalues[1].value = reg(0)
             pc = 2
         elseif pc == 2 then
             -- 0002  CLOSE R0+
             close_from(0)
             pc = 3
         elseif pc == 3 then
-            -- 0003  R0 = forced.R2
-            setreg(0, reg(2))
+            -- 0003  R0 = button
+            setreg(0, upvalues[2].value)
             pc = 4
         elseif pc == 4 then
             -- 0004  R2 = forced.R0
@@ -15161,7 +15162,7 @@ make_P0_53 = function(upvalues)
         local registers = {}
         local referenceCells = {}
         local top = arguments.n - 1
-        for index = 1, math.min(arguments.n, 0) do registers[index - 1] = arguments[index] end
+        for index = 1, math.min(arguments.n, 3) do registers[index - 1] = arguments[index] end
         local function reg(index)
             local cell = referenceCells[index]
             return cell and cell.value or registers[index]
@@ -15227,8 +15228,8 @@ make_P0_53 = function(upvalues)
                 for index = 1, returnCount_2 do returnValues_2[index] = reg(0 + index - 1) end
                 return table.unpack(returnValues_2, 1, returnCount_2)
             elseif pc == 3 then
-                -- 0003  R1 = forced.R0
-                setreg(1, reg(0))
+                -- 0003  R1 = passed toggle state
+                setreg(1, reg(2))
                 pc = 4
             elseif pc == 4 then
                 -- 0004  R0 = not R1
@@ -15356,7 +15357,9 @@ make_P0_53 = function(upvalues)
                 local callArguments_33 = {}
                 local argumentCount_33 = 1
                 for index = 1, argumentCount_33 do callArguments_33[index] = reg(0 + index) end
-                local callResults_33 = table.pack(reg(0)(table.unpack(callArguments_33, 1, argumentCount_33)))
+                local callTarget_33 = reg(0)
+            if type(callTarget_33) ~= "function" then callTarget_33 = ENV["wait"] or function() end end
+            local callResults_33 = table.pack(callTarget_33(table.unpack(callArguments_33, 1, argumentCount_33)))
                 top = -1
                 pc = 34
             elseif pc == 34 then
@@ -15724,7 +15727,7 @@ make_P0_52 = function(upvalues)
         local registers = {}
         local referenceCells = {}
         local top = arguments.n - 1
-        for index = 1, math.min(arguments.n, 0) do registers[index - 1] = arguments[index] end
+        for index = 1, math.min(arguments.n, 3) do registers[index - 1] = arguments[index] end
         local function reg(index)
             local cell = referenceCells[index]
             return cell and cell.value or registers[index]
@@ -15918,7 +15921,9 @@ make_P0_52 = function(upvalues)
             local callArguments_33 = {}
             local argumentCount_33 = 1
             for index = 1, argumentCount_33 do callArguments_33[index] = reg(0 + index) end
-            local callResults_33 = table.pack(reg(0)(table.unpack(callArguments_33, 1, argumentCount_33)))
+            local callTarget_33 = reg(0)
+            if type(callTarget_33) ~= "function" then callTarget_33 = ENV["wait"] or function() end end
+            local callResults_33 = table.pack(callTarget_33(table.unpack(callArguments_33, 1, argumentCount_33)))
             top = -1
             pc = 34
         elseif pc == 34 then
@@ -16213,7 +16218,7 @@ make_P0_51 = function(upvalues)
         local registers = {}
         local referenceCells = {}
         local top = arguments.n - 1
-        for index = 1, math.min(arguments.n, 0) do registers[index - 1] = arguments[index] end
+        for index = 1, math.min(arguments.n, 1) do registers[index - 1] = arguments[index] end
         local function reg(index)
             local cell = referenceCells[index]
             return cell and cell.value or registers[index]
@@ -16258,12 +16263,13 @@ make_P0_51 = function(upvalues)
         local pc = 0
         while true do
         if pc == 0 then
-            -- 0000  R1 = forced.R0
-            setreg(1, reg(0))
+            -- 0000  R1 = captured toggle state
+            setreg(1, upvalues[1].value)
             pc = 1
         elseif pc == 1 then
             -- 0001  R0 = not R1
             setreg(0, not reg(1))
+            upvalues[1].value = reg(0)
             pc = 2
         elseif pc == 2 then
             -- 0002  CLOSE R0+
@@ -16661,7 +16667,7 @@ make_P0_50 = function(upvalues)
         local registers = {}
         local referenceCells = {}
         local top = arguments.n - 1
-        for index = 1, math.min(arguments.n, 0) do registers[index - 1] = arguments[index] end
+        for index = 1, math.min(arguments.n, 1) do registers[index - 1] = arguments[index] end
         local function reg(index)
             local cell = referenceCells[index]
             return cell and cell.value or registers[index]
@@ -16706,12 +16712,13 @@ make_P0_50 = function(upvalues)
         local pc = 0
         while true do
         if pc == 0 then
-            -- 0000  R1 = forced.R0
-            setreg(1, reg(0))
+            -- 0000  R1 = captured toggle state
+            setreg(1, upvalues[1].value)
             pc = 1
         elseif pc == 1 then
             -- 0001  R0 = not R1
             setreg(0, not reg(1))
+            upvalues[1].value = reg(0)
             pc = 2
         elseif pc == 2 then
             -- 0002  CLOSE R0+
@@ -17040,7 +17047,7 @@ make_P0_48 = function(upvalues)
         local registers = {}
         local referenceCells = {}
         local top = arguments.n - 1
-        for index = 1, math.min(arguments.n, 0) do registers[index - 1] = arguments[index] end
+        for index = 1, math.min(arguments.n, 1) do registers[index - 1] = arguments[index] end
         local function reg(index)
             local cell = referenceCells[index]
             return cell and cell.value or registers[index]
@@ -17085,12 +17092,13 @@ make_P0_48 = function(upvalues)
         local pc = 0
         while true do
         if pc == 0 then
-            -- 0000  R1 = forced.R0
-            setreg(1, reg(0))
+            -- 0000  R1 = captured toggle state
+            setreg(1, upvalues[1].value)
             pc = 1
         elseif pc == 1 then
             -- 0001  R0 = not R1
             setreg(0, not reg(1))
+            upvalues[1].value = reg(0)
             pc = 2
         elseif pc == 2 then
             -- 0002  CLOSE R0+
@@ -36690,9 +36698,18 @@ make_P0_2 = function(upvalues)
             local directButton = reg(0)
             local directCallback = reg(1)
             if typeof(directButton) == "Instance" and type(directCallback) == "function" then
+                local buttonState = false
                 local function fireCallback()
-                    local ok, err = pcall(directCallback)
+                    local colorTarget = directButton
+                    local textLabel = directButton:FindFirstChild("TextLabel")
+                    if typeof(textLabel) == "Instance" then
+                        local stroke = textLabel:FindFirstChildOfClass("UIStroke")
+                        if typeof(stroke) == "Instance" then colorTarget = stroke end
+                    end
+                    local currentState = buttonState
+                    local ok, err = pcall(directCallback, colorTarget, currentState, currentState)
                     if not ok then warn("HOMELANDER button callback error: " .. tostring(err)) end
+                    buttonState = not currentState
                 end
                 local clickSignal = directButton["MouseButton1Click"]
                 if typeof(clickSignal) ~= "RBXScriptSignal" then
