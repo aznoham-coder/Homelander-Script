@@ -14862,8 +14862,8 @@ make_P0_53_0 = function(upvalues)
         local pc = 0
         while true do
         if pc == 0 then
-            -- 0000  R0 = forced.R0
-            setreg(0, reg(0))
+            -- 0000  R0 = captured idle animation
+            setreg(0, (upvalues[3] and upvalues[3].value) or reg(0))
             pc = 1
         elseif pc == 1 then
             -- 0001  R1 = 0
@@ -14874,7 +14874,7 @@ make_P0_53_0 = function(upvalues)
             pc = 3
         elseif pc == 3 then
             -- 0003  R0['TimePosition'] = R1
-            reg(0)["TimePosition"] = reg(1)
+            if typeof(reg(0)) == "Instance" then reg(0)["TimePosition"] = reg(1) end
             pc = 5
         elseif pc == 5 then
             -- 0005  R0 = forced.R0
@@ -15157,6 +15157,7 @@ end
 
 make_P0_53 = function(upvalues)
     upvalues = upvalues or {}
+    upvalues[10] = upvalues[10] or {value = nil}
     return function(...)
         local arguments = table.pack(...)
         local registers = {}
@@ -15559,6 +15560,7 @@ make_P0_53 = function(upvalues)
                 local captured_88 = {}
                 captured_88[1] = upvalues[6]
                 captured_88[2] = upvalues[2]
+                captured_88[3] = {value = reg(4)}
                 setreg(4, make_P0_53_0(captured_88))
                 pc = 91
             elseif pc == 91 then
@@ -15568,6 +15570,7 @@ make_P0_53 = function(upvalues)
                 for index = 1, argumentCount_91 do callArguments_91[index] = reg(3 + index) end
                 local callResults_91 = table.pack(reg(3)(table.unpack(callArguments_91, 1, argumentCount_91)))
                 for index = 1, 1 do setreg(3 + index - 1, callResults_91[index]) end
+                upvalues[10].value = reg(3)
                 top = 3
                 pc = 92
             elseif pc == 92 then
@@ -15602,15 +15605,20 @@ make_P0_53 = function(upvalues)
                 setreg(0, ENV["task"]["cancel"])
                 pc = 100
             elseif pc == 100 then
-                -- 0100  R1 = forced.R3
-                setreg(1, reg(3))
+                -- 0100  R1 = saved idle animation thread
+                setreg(1, (upvalues[10] and upvalues[10].value) or reg(3))
+                if typeof(reg(1)) ~= "thread" then setreg(1, nil) end
                 pc = 101
             elseif pc == 101 then
                 -- 0101  CALL R0, args=2, results=1
                 local callArguments_101 = {}
                 local argumentCount_101 = 1
                 for index = 1, argumentCount_101 do callArguments_101[index] = reg(0 + index) end
-                local callResults_101 = table.pack(reg(0)(table.unpack(callArguments_101, 1, argumentCount_101)))
+                if typeof(reg(1)) == "thread" then
+                    local callResults_101 = table.pack(reg(0)(table.unpack(callArguments_101, 1, argumentCount_101)))
+                else
+                    local callResults_101 = table.pack(nil)
+                end
                 top = -1
                 pc = 102
             elseif pc == 102 then
@@ -15726,6 +15734,7 @@ end
 
 make_P0_52 = function(upvalues)
     upvalues = upvalues or {}
+    upvalues[10] = upvalues[10] or {value = nil}
     return function(...)
         local arguments = table.pack(...)
         local registers = {}
@@ -16104,6 +16113,7 @@ make_P0_52 = function(upvalues)
         elseif pc == 81 then
             -- 0081  R3 = R3:Play
             local receiver_81 = reg(3)
+            upvalues[10].value = receiver_81
             setreg(3, receiver_81["Play"])
             setreg(4, receiver_81)
             pc = 83
@@ -16136,8 +16146,8 @@ make_P0_52 = function(upvalues)
                 pc = 87
             end
         elseif pc == 87 then
-            -- 0087  R0 = forced.R3
-            setreg(0, reg(3))
+            -- 0087  R0 = saved fly animation track
+            setreg(0, (upvalues[10] and upvalues[10].value) or reg(3))
             pc = 88
         elseif pc == 88 then
             -- 0088  R2 = 0.2
@@ -16149,6 +16159,9 @@ make_P0_52 = function(upvalues)
         elseif pc == 90 then
             -- 0090  R0 = R0:Stop
             local receiver_90 = reg(0)
+            if typeof(receiver_90) ~= "Instance" or type(receiver_90["Stop"]) ~= "function" then
+                receiver_90 = {Stop = function() end}
+            end
             setreg(0, receiver_90["Stop"])
             setreg(1, receiver_90)
             pc = 92
