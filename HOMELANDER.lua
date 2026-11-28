@@ -36661,7 +36661,7 @@ local function homelanderNotify(text)
     end)
 end
 
-local HOMELANDER_FLING = {enabled = false, contactConnection = nil, clickConnection = nil, allButton = nil, lastHit = {}}
+local HOMELANDER_FLING = {enabled = false, clickEnabled = true, contactConnection = nil, clickConnection = nil, allButton = nil, clickButton = nil, lastHit = {}}
 local function homelanderApplyFling(targetRoot, direction)
     if not targetRoot then return false end
     local now = tick()
@@ -36723,9 +36723,16 @@ local function homelanderFlingUnderCursor()
     local root = character and character:FindFirstChild("HumanoidRootPart")
     if not root then return false end
     local camera = workspace.CurrentCamera
-    local mouse = player:GetMouse()
-    if not camera or not mouse then return false end
-    local ray = camera:ScreenPointToRay(mouse.X, mouse.Y)
+    if not camera then return false end
+    local mouse
+    pcall(function() mouse = player:GetMouse() end)
+    local ray
+    if mouse then
+        ray = camera:ScreenPointToRay(mouse.X, mouse.Y)
+    else
+        local location = game:GetService("UserInputService"):GetMouseLocation()
+        ray = camera:ViewportPointToRay(location.X, location.Y)
+    end
     local origin, look = ray.Origin, ray.Direction
     local params = RaycastParams.new()
     params.FilterType = Enum.RaycastFilterType.Exclude
@@ -36781,24 +36788,45 @@ local function homelanderToggleFling()
         table.clear(HOMELANDER_FLING.lastHit)
     end
 end
-local function homelanderCreateFlingAllButton(template)
-    if HOMELANDER_FLING.allButton then return end
-    pcall(function()
-        local button = template:Clone()
-        button.Name = "FlingAllBtn"
-        button.Position = template.Position + UDim2.new(0, 0, 0, 48)
-        button.Parent = template.Parent
-        local label = button:FindFirstChild("TextLabel")
-        if typeof(label) == "Instance" then label.Text = "Fling All" end
-        button.MouseButton1Click:Connect(function()
-            pcall(homelanderFlingAll)
+local function homelanderCreateFlingButtons(template)
+    if not HOMELANDER_FLING.clickButton then
+        pcall(function()
+            local button = template:Clone()
+            button.Name = "FlingClickBtn"
+            button.Position = template.Position + UDim2.new(0, 0, 0, 48)
+            button.Parent = template.Parent
+            local label = button:FindFirstChild("TextLabel")
+            if typeof(label) == "Instance" then label.Text = "Click Fling: ON" end
+            button.MouseButton1Click:Connect(function()
+                HOMELANDER_FLING.clickEnabled = not HOMELANDER_FLING.clickEnabled
+                local currentLabel = button:FindFirstChild("TextLabel")
+                if typeof(currentLabel) == "Instance" then
+                    currentLabel.Text = HOMELANDER_FLING.clickEnabled and "Click Fling: ON" or "Click Fling: OFF"
+                end
+                homelanderNotify("Click Fling " .. (HOMELANDER_FLING.clickEnabled and "ON" or "OFF"))
+            end)
+            HOMELANDER_FLING.clickButton = button
         end)
-        HOMELANDER_FLING.allButton = button
-    end)
+    end
+    if not HOMELANDER_FLING.allButton then
+        pcall(function()
+            local button = template:Clone()
+            button.Name = "FlingAllBtn"
+            button.Position = template.Position + UDim2.new(0, 0, 0, 96)
+            button.Parent = template.Parent
+            local label = button:FindFirstChild("TextLabel")
+            if typeof(label) == "Instance" then label.Text = "Fling All" end
+            button.MouseButton1Click:Connect(function()
+                pcall(homelanderFlingAll)
+            end)
+            HOMELANDER_FLING.allButton = button
+        end)
+    end
 end
 pcall(function()
     HOMELANDER_FLING.clickConnection = game:GetService("UserInputService").InputBegan:Connect(function(input, processed)
         if processed then return end
+        if not HOMELANDER_FLING.clickEnabled then return end
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
             pcall(homelanderFlingUnderCursor)
         end
@@ -36924,7 +36952,7 @@ make_P0_2 = function(upvalues)
                     local currentState = buttonState
                     if directButton.Name == "TryingFlyBtn" then pcall(homelanderToggleFly) end
                     if directButton.Name == "FlingBtn" then
-                        homelanderCreateFlingAllButton(directButton)
+                        homelanderCreateFlingButtons(directButton)
                         local flingOk, flingErr = pcall(homelanderToggleFling)
                         if not flingOk then
                             homelanderNotify("Fling erreur: " .. tostring(flingErr))
@@ -36951,6 +36979,7 @@ make_P0_2 = function(upvalues)
                 if typeof(clickSignal) == "RBXScriptSignal" then clickSignal:Connect(fireCallback) end
                 local tapSignal = directButton["TouchTap"]
                 if typeof(tapSignal) == "RBXScriptSignal" then tapSignal:Connect(fireCallback) end
+                if directButton.Name == "FlingBtn" then pcall(function() homelanderCreateFlingButtons(directButton) end) end
             end
             pc = 20
         elseif pc == 20 then
